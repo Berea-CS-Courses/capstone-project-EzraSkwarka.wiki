@@ -1,11 +1,11 @@
 This page details how to add new objects to existing systems. For instance, it will explain how to add a new type of obj_item, a new variation to obj_node, and so on.
 
 TODO: 
-* Crafting Button
-* Relics
-* obj_tool
-* New Region
-* obj_enemy (once implemented)
+- Crafting Button
+- Relics
+- obj_tool
+- New Region
+- obj_enemy (once implemented)
 
 
 ## Adding a new OBJ_ITEM
@@ -25,11 +25,11 @@ with (inst) {
 ## Adding a new OBJ_NODE_PARENT
 #### Making the object:
 1. Create a sprite to represent the node. It should be named "spr_name_node" and placed in the Sprites/Resources/Nodes folder. If it is a variation on a common type of node it may warrant its own subfolder. There aren't strict requirements for the size of the sprite, but there are a few rules of thumb:
-     * The sprite should have a width of 32px
-     * The height should be either 32px or 64px
-     * if it is a "double-tall" sprite (64px), its collision box _should not extend past the 32px mark._ If it does, there had better be a really good reason
-     * The center of the sprite will lie up with the center of the hex it spawns on, so keep that in mind when making the sprite
-     * Give it a face!!!
+     - The sprite should have a width of 32px
+     - The height should be either 32px or 64px
+     - if it is a "double-tall" sprite (64px), its collision box _should not extend past the 32px mark._ If it does, there had better be a really good reason
+     - The center of the sprite will lie up with the center of the hex it spawns on, so keep that in mind when making the sprite
+     - Give it a face!!!
 2. Add the node to enum node_types found in the create event of the GUI object obj_NodeController.
 
 #### Spawning the object:
@@ -69,10 +69,10 @@ case node_types.rock:
 
 ## Adding a new Type of OBJ_STRUCTURE_PARENT
 1. Create a sprite to represent the structure. It should be named "spr_struct_name" and placed in the Sprites/Structures folder. There aren't strict requirements for the size of the sprite, but there are a few rules of thumb:
-     * The sprite should have a width of 32px
-     * The height should be either 32px or 64px
-     * if it is a "double-tall" sprite (64px), its collision box _should not extend past the 32px mark._ If it does, there had better be a really good reason
-     * The center of the sprite will lie up with the center of the hex it spawns on, so keep that in mind when making the sprite
+     - The sprite should have a width of 32px
+     - The height should be either 32px or 64px
+     - if it is a "double-tall" sprite (64px), its collision box _should not extend past the 32px mark._ If it does, there had better be a really good reason
+     - The center of the sprite will lie up with the center of the hex it spawns on, so keep that in mind when making the sprite
 2. Add the name of the structure to the struct enumerator in the create event of the Backstage GUI object obj_structure_menu and update the height of the enumerator
 3. In the step event of obj_struct_spawner, add a case to the selected_struct switch statement. It should look something like this:
 ```
@@ -90,8 +90,8 @@ case struct.name:
 1. Go to the appropriate section of the menu_to_draw switch statement in the Draw GUI event of the Structures object obj_MenuBuilder.
 2. Regardless of which of the types of crafting buttons the new button is some things will stay the same. First, you will call the scr_create_crafting_button script. The draw_x, draw_y, button_width, button_height, text, struct_refrence, and time variables will be the same regardless of which type of button you created. Remember that the time variable is measured in tics not seconds, so if you want a recipe to take a full second it will need to have a time of 60 tics. Make sure that you nest this call underneath the if !(menu_drawn) conditional.
 3. This step will vary depending on the type of button you are creating. Currently, the three types of buttons are standard crafting recipe, level up button, and renown consuming button. Almost every structure should have a special case level up button, and any renown consuming buttons will persist between runs and affect relics either minor or major.
-     * If the recipe is for a standard crafting recipe, that is to say, it intakes an array of inventory materials and outputs an array of obj_items, then its input array needs to be structured as an array of pairs where the first element is the item to consume and its corresponding next element is the amount to consume, i.e. [item.rock, 3, item.wood, 1]. The same principle applies to the output array.
-     * If the recipe is for the level up function of the structure, the input array can be set up effectively the same way as for a standard crafting recipe. However the output array needs to be structured where the first element is the string "Level up"  exactly and the second element is a non-empty string. The content of the second element doesn't matter so long as it is non-empty. However the most important part when making the level up button is making sure that you assign the script to the level_up_button instance variable of obj_MenuBuilder. This is because the level-up function has a dynamic input instead of static one, so its input will need to be recalculated each step. To accomplish this, outside of the "if !(menu_drawn)" conditional make sure to include the line "level_up_button.input = [item.shiny_rock, floor(power(1.1, struct_refrence.structure_level))];" infrastructure only to have a level up button, it's case would look something to the effect of:
+     - If the recipe is for a standard crafting recipe, that is to say, it intakes an array of inventory materials and outputs an array of obj_items, then its input array needs to be structured as an array of pairs where the first element is the item to consume and its corresponding next element is the amount to consume, i.e. [item.rock, 3, item.wood, 1]. The same principle applies to the output array.
+     - If the recipe is for the level up function of the structure, the input array can be set up effectively the same way as for a standard crafting recipe. However the output array needs to be structured where the first element is the string "Level up"  exactly and the second element is a non-empty string. The content of the second element doesn't matter so long as it is non-empty. However the most important part when making the level up button is making sure that you assign the script to the level_up_button instance variable of obj_MenuBuilder. This is because the level-up function has a dynamic input instead of static one, so its input will need to be recalculated each step. To accomplish this, outside of the "if !(menu_drawn)" conditional make sure to include the line "level_up_button.input = [item.shiny_rock, floor(power(1.1, struct_refrence.structure_level))];" infrastructure only to have a level up button, it's case would look something to the effect of:
 ```
 case menu_type.mouse_tool:
 	if !(menu_drawn) {
@@ -109,8 +109,7 @@ case menu_type.mouse_tool:
 		menu_drawn = true;
 		break;
 ```
-
-     * If the recipe is a renown consuming button, the input array should be "[item.renown_ref, floor(power(1.1, obj_relics_menu.relic_level))]",  and the output array should be "["Renown", minor_relics.relic_name]". The relic level should of course be the current level of the relic you're looking to upgrade, and the relic name is the name of the relic on the minor_relics enumerated list (you can find the enumerated list in the obj_relics_menu create event). Feel free to change the scaling rate for the input array if you find that 1.1 is too high of a power, but the first element of the output array needs to be exactly the string "Relic." Technically, these recipes also have a dynamic input and should be updated every step, but I haven't implemented that yet,  that issue is being tracked in issue #59. If a structure had only a single renown button, it would look like this:
+ - - If the recipe is a renown consuming button, the input array should be "[item.renown_ref, floor(power(1.1, obj_relics_menu.relic_level))]",  and the output array should be "["Renown", minor_relics.relic_name]". The relic level should of course be the current level of the relic you're looking to upgrade, and the relic name is the name of the relic on the minor_relics enumerated list (you can find the enumerated list in the obj_relics_menu create event). Feel free to change the scaling rate for the input array if you find that 1.1 is too high of a power, but the first element of the output array needs to be exactly the string "Relic." Technically, these recipes also have a dynamic input and should be updated every step, but I haven't implemented that yet,  that issue is being tracked in issue #59. If a structure had only a single renown button, it would look like this:
 
 ```
 if !(menu_drawn) {
