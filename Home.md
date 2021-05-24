@@ -1,1 +1,3 @@
 Welcome to the capstone-project-EzraSkwarka wiki!
+# Downloading the Game
+Downloading the game is a pretty straightforward process. The most current stable build will be found on the main branch. If you navigate to the "An Untitled Mining Game" folder from root and download be included zip file it will contain the executable for that build. Currently, the game only works on Microsoft Windows, and as of right now I have no intentions of pouring it over to Linux or Mac.
