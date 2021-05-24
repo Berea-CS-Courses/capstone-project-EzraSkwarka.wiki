@@ -1,7 +1,7 @@
 This page details how to add new objects to existing systems. For instance, it will explain how to add a new type of obj_item, a new variation to obj_node, and so on.
 
 TODO: 
-* crafting recipe to a structure
+* Crafting Button
 * Relics
 * obj_tool
 * New Region
@@ -23,7 +23,7 @@ with (inst) {
 ```
 
 ## Adding a new OBJ_NODE_PARENT
-Making the object:
+#### Making the object:
 1. Create a sprite to represent the node. It should be named "spr_name_node" and placed in the Sprites/Resources/Nodes folder. If it is a variation on a common type of node it may warrant its own subfolder. There aren't strict requirements for the size of the sprite, but there are a few rules of thumb:
      * The sprite should have a width of 32px
      * The height should be either 32px or 64px
@@ -32,7 +32,7 @@ Making the object:
      * Give it a face!!!
 2. Add the node to enum node_types found in the create event of the GUI object obj_NodeController.
 
-Spawning the object:
+#### Spawning the object:
 1. To add a new type of node, you need to know its region(s) and its relative percentage chance of spawning.
 2. Navigate to the scr_create_region_node script in the Scripts/Nodes folder.
 3. In the switch (_region) section find the case region_list.region for where you want the node to spawn and add the if conditional for your object. For instance, let's say I want to add a 5% chance of a molten rock spawning in the mountain region, and before I start, the case looks like this:
@@ -81,4 +81,30 @@ case struct.name:
 	active_object = struct.name;
 	required_mats = [item.rock, 10];
 	break;
+```
+
+## Adding a new OBJ_CRAFTING_BUTTON
+#### To a new Structure Menu
+
+#### To an existing Structure Menu
+1. Go to the appropriate section of the menu_to_draw switch statement in the Draw GUI event of the Structures object obj_MenuBuilder.
+2. Regardless of which of the types of crafting buttons the new button is some things will stay the same. First, you will call the scr_create_crafting_button script. The draw_x, draw_y, button_width, button_height, text, struct_refrence, and time variables will be the same regardless of which type of button you created. Remember that the time variable is measured in tics not seconds, so if you want a recipe to take a full second it will need to have a time of 60 tics. Make sure that you nest this call underneath the if !(menu_drawn) conditional.
+3a. If the recipe is for a standard crafting recipe, that is to say, it intakes an array of inventory materials and outputs an array of obj_items, then its input array needs to be structured as an array of pairs where the first element is the item to consume and its corresponding next element is the amount to consume, i.e. [item.rock, 3, item.wood, 1]. The same principle applies to the output array.
+3b. If the recipe is for the level up function of the structure, the input array can be set up effectively the same way as for a standard crafting recipe. However the output array needs to be structured where the first element is the string "Level up"  exactly and the second element is a non-empty string. The content of the second element doesn't matter so long as it is non-empty. However the most important part when making the level up button is making sure that you assign the script to the level_up_button instance variable of obj_MenuBuilder. This is because the level-up function has a dynamic input instead of static one, so its input will need to be recalculated each step. To accomplish this, outside of the "if !(menu_drawn)" conditional make sure to include the line "level_up_button.input = [item.shiny_rock, floor(power(1.1, struct_refrence.structure_level))];" infrastructure only to have a level up button, it's case would look something to the effect of:
+```
+case menu_type.mouse_tool:
+	if !(menu_drawn) {
+		var _width = 250;
+		var _height = 25;
+		var _h_space = 5;
+		//3x Rock -> 1x Shiny rock, 60 tics
+		level_up_button = scr_create_crafting_button(screen_width/2 -  _width/2, 100 + (_height + _h_space) * 0, _width, _height, 
+								"Level up!", [item.shiny_rock, floor(power(1.1, scr_get_mouse_level()))], ["Level up", ""], x_base, y_base,
+								struct_refrence, 60);
+			}
+		//recalc inputs for recipies with non-static inputs
+		level_up_button.input =  [item.shiny_rock, floor(power(1.1, scr_get_mouse_level()))];
+		
+		menu_drawn = true;
+		break;
 ```
