@@ -48,7 +48,7 @@ after adding it, it should look something like this:
 ```
 case region_list.mountian:
 	if((random_number >= 10))	{node_type = node_types.rock;}
-	els if((random_number >= 5))	{node_type = node_types.rock_molten;}
+	else if((random_number >= 5))	{node_type = node_types.rock_molten;}
 	else				{node_type = node_types.tree;}
 	break;
 ```
