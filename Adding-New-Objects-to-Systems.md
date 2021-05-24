@@ -1,12 +1,11 @@
 This page details how to add new objects to existing systems. For instance, it will explain how to add a new type of obj_item, a new variation to obj_node, and so on.
 
 TODO: 
-* obj_item
-* obj_parent_node
 * obj_structure
 * crafting recipe to a structure
 * Relics
 * obj_tool
+* New Region
 * obj_enemy (once implemented)
 
 
@@ -51,8 +50,9 @@ case region_list.mountian:
 	else if((random_number >= 5))	{node_type = node_types.rock_molten;}
 	else				{node_type = node_types.tree;}
 	break;
+// Note: this is subject to change via issue #57.
 ```
-Note: this is subject to change via issue #57.
+
 
 4. If this is a new type of node, you will also need to add it to the switch node_type section. This is a pretty straightforward process, and the easiest way is to just copy/paste an existing node type and update its specific instance vars. It looks like this:
 ```
@@ -67,3 +67,10 @@ case node_types.rock:
 	obj_NodeController.nodes_spawned += 1;
 	break;
 ```
+
+## Adding a new Type of OBJ_STRUCTURE_PARENT
+1. Create a sprite to represent the structure. It should be named "spr_struct_name" and placed in the Sprites/Structures folder. There aren't strict requirements for the size of the sprite, but there are a few rules of thumb:
+     * The sprite should have a width of 32px
+     * The height should be either 32px or 64px
+     * if it is a "double-tall" sprite (64px), its collision box _should not extend past the 32px mark._ If it does, there had better be a really good reason
+     * The center of the sprite will lie up with the center of the hex it spawns on, so keep that in mind when making the sprite
