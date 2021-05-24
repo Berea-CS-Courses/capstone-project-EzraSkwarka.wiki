@@ -82,11 +82,36 @@ case struct.name:
 	required_mats = [item.rock, 10];
 	break;
 ```
-
+4. Go to the scr_create_struct script, and add a new case to the struct_type switch statement.  The case should reference the position in the struct enumerator and you will need to set the draw_spr and draw_menu functions. It should look like this:
+```
+switch struct_type {
+	case struct.name:
+		draw_spr = spr_struct_name;
+		draw_menu = menu_type.name;
+		break;
+```
 ## Adding a new OBJ_CRAFTING_BUTTON
-#### To a new Structure Menu
+#### Building the Menu
+1. Ultimately what you need to do is create a new case under the menu_to_draw switch statement in the Draw GUI event of obj_MenuBuilder. Once you've done that you'll be able to follow the instructions for adding to an existing structure menu below.
+2. To add a new case first you need to add the name of the structure to the menu_type enumerator in the create event of obj_MenuBuilder. Assuming you implemented the structure correctly, you won't have to specify the menu type to draw as it will pull that information from the structure object.
+3. The code for a new structure crafting menu should look something like this:
+```
+switch (menu_to_draw) {
+	case menu_type.name:
+		if !(menu_drawn) {
+			var _width = 250;
+			var _height = 25;
+			var _h_space = 5;
+			// Button Code
+		}
+		//If you have dynamic buttons
+		button.input = //recalc code;
 
-#### To an existing Structure Menu
+		menu_drawn = true;
+		break;
+```
+
+#### Adding the Buttons
 1. Go to the appropriate section of the menu_to_draw switch statement in the Draw GUI event of the Structures object obj_MenuBuilder.
 2. Regardless of which of the types of crafting buttons the new button is some things will stay the same. First, you will call the scr_create_crafting_button script. The draw_x, draw_y, button_width, button_height, text, struct_refrence, and time variables will be the same regardless of which type of button you created. Remember that the time variable is measured in tics not seconds, so if you want a recipe to take a full second it will need to have a time of 60 tics. Make sure that you nest this call underneath the if !(menu_drawn) conditional.
 3. This step will vary depending on the type of button you are creating. Currently, the three types of buttons are standard crafting recipe, level up button, and renown consuming button. Almost every structure should have a special case level up button, and any renown consuming buttons will persist between runs and affect relics either minor or major.
