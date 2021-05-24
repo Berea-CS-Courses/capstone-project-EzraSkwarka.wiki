@@ -1,7 +1,6 @@
 This page details how to add new objects to existing systems. For instance, it will explain how to add a new type of obj_item, a new variation to obj_node, and so on.
 
 TODO: 
-* obj_structure
 * crafting recipe to a structure
 * Relics
 * obj_tool
@@ -74,3 +73,12 @@ case node_types.rock:
      * The height should be either 32px or 64px
      * if it is a "double-tall" sprite (64px), its collision box _should not extend past the 32px mark._ If it does, there had better be a really good reason
      * The center of the sprite will lie up with the center of the hex it spawns on, so keep that in mind when making the sprite
+2. Add the name of the structure to the struct enumerator in the create event of the Backstage GUI object obj_structure_menu and update the height of the enumerator
+3. In the step event of obj_struct_spawner, add a case to the selected_struct switch statement. It should look something like this:
+```
+case struct.name:
+	active_sprite = spr_struct_name;
+	active_object = struct.name;
+	required_mats = [item.rock, 10];
+	break;
+```
