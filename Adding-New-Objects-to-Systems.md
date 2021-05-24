@@ -52,6 +52,7 @@ case region_list.mountian:
 	else				{node_type = node_types.tree;}
 	break;
 ```
+Note: this is subject to change via issue #57.
 4. If this is a new type of node, you will also need to add it to the switch node_type section. This is a pretty straightforward process, and the easiest way is to just copy/paste an existing node type and update its specific instance vars. It looks like this:
 ```
 case node_types.rock:
