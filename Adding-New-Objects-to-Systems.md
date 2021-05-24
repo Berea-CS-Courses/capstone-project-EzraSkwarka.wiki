@@ -109,7 +109,9 @@ case menu_type.mouse_tool:
 		menu_drawn = true;
 		break;
 ```
+
      * If the recipe is a renown consuming button, the input array should be "[item.renown_ref, floor(power(1.1, obj_relics_menu.relic_level))]",  and the output array should be "["Renown", minor_relics.relic_name]". The relic level should of course be the current level of the relic you're looking to upgrade, and the relic name is the name of the relic on the minor_relics enumerated list (you can find the enumerated list in the obj_relics_menu create event). Feel free to change the scaling rate for the input array if you find that 1.1 is too high of a power, but the first element of the output array needs to be exactly the string "Relic." Technically, these recipes also have a dynamic input and should be updated every step, but I haven't implemented that yet,  that issue is being tracked in issue #59. If a structure had only a single renown button, it would look like this:
+
 ```
 if !(menu_drawn) {
 	var _width = 250;
