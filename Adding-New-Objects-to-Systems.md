@@ -39,7 +39,7 @@ with (inst) {
 #### Spawning the object:
 1. To add a new type of node, you need to know its region(s) and its relative percentage chance of spawning.
 2. Navigate to the scr_create_region_node script in the Scripts/Nodes folder.
-3. In the switch (_region) section find the case region_list.region for where you want the node to spawn and add the if conditional for your object. For instance, let's say I want to add a 5% chance of a molten rock spawning in the mountain region, and before I start, the case looks like this:
+3. In the switch (_region) section find the case region_list.region for where you want the node to spawn and add it to the appropriate rarity tier. For instance, let's say I want to add an uncommon chance of an iron rock spawning in the mountain region, and before I start, the case looks like this:
 ```
 case region_list.mountian:
 	common = [node_types.rock];
