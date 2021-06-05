@@ -42,18 +42,20 @@ with (inst) {
 3. In the switch (_region) section find the case region_list.region for where you want the node to spawn and add the if conditional for your object. For instance, let's say I want to add a 5% chance of a molten rock spawning in the mountain region, and before I start, the case looks like this:
 ```
 case region_list.mountian:
-	if((random_number >= 10))	{node_type = node_types.rock;}
-	else				{node_type = node_types.tree;}
+	common = [node_types.rock];
+	uncommon = [];
+	rare = [node_types.tree];
+	ultrarare = [];
 	break;
 ```
 after adding it, it should look something like this:
 ```
 case region_list.mountian:
-	if((random_number >= 10))	{node_type = node_types.rock;}
-	else if((random_number >= 5))	{node_type = node_types.rock_molten;}
-	else				{node_type = node_types.tree;}
+	common = [node_types.rock];
+	uncommon = [node_types.rock_iron];
+	rare = [node_types.tree];
+	ultrarare = [];	
 	break;
-// Note: this is subject to change via issue #57.
 ```
 
 
