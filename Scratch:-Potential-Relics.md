@@ -1,0 +1,1 @@
+Obj_item: lerp speed, dectition_radius, pickup_radius
