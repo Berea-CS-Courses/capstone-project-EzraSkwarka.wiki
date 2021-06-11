@@ -14,8 +14,9 @@ TODO:
 
 ## Adding a new OBJ_ITEM
 1.  Add the name of the new item object to the item enumerator found in the create event of the backstage GUI object obj_inventory. Don't forget to update the value of height.
-2. Add the 32x32px sprite to spr_inventory_items and the 16x16px version to spr_inventory_items_small.Both of these can be found in sprites/GUI (for some reason?). The slot to add the sprites to corresponds to the item's value in the enumerator, counting left to right, top to bottom, starting at zero.
-3. Once you've filled in the info, you can refer to it in code using instance_create functions. You will need to set the new instances item_num, x_frame, and y_frame variables. This will look roughly like this:
+2. Add the 32x32px sprite to spr_inventory_items and the 16x16px version to spr_inventory_items_small.Both of these can be found in sprites/GUI (for some reason?). The slot to add the sprites to corresponds with the item's value in the enumerator, counting left to right, top to bottom, starting at zero.
+3. You will also need to add the proper name of the item to the 'name_array' in obj_inventory. if it is a special case where its enum value does not match its index in the name_array (like how renown is -2 in the enum), you will need to add an exception to the scr_mat_array_to_text script to account for that.
+4. Once you've filled in the info, you can refer to it in code using instance_create functions. You will need to set the new instances item_num, x_frame, and y_frame variables. This will look roughly like this:
 ```
 var inst = instance_create_layer(x, y, "Active", obj_item);
 with (inst) {
@@ -105,15 +106,30 @@ switch struct_type {
 switch (menu_to_draw) {
 	case menu_type.name:
 		if !(menu_drawn) {
-			var _width = 250;
-			var _height = 25;
-			var _h_space = 5;
+			var _button_count = n //where n is the number of buttons
+			var _width = 250; // width of a button
+			var _height = 25; // height of a button
+			var _h_space = 5; // space between buttons
+			var _i = 0 //used to track the y-align of buttons
+			// Background
+			var _background = scr_static_background_button(spr_brown_button_base, (screen_width / 2) - (.6 * _width), 70,
+									(1.2 * _width), (_button_count * (_height + _h_space) + 150))
+				ds_list_add(button_ref_list, _background)
+				
 			// Button Code
-		}
-		//If you have dynamic buttons
-		button.input = //recalc code;
-
+			//3x Rock -> 1x Shiny rock, 60 tics
+			level_up_button = scr_create_crafting_button(screen_width/2 -  _width/2, 100 + (_height + _h_space) * _i, _width, _height, 
+					"Level up!", [item.shiny_rock, floor(power(1.1, scr_get_mouse_level()))], ["Level up", ""], x_base, y_base,
+					struct_refrence, 60);
+					_i++; // so the next button will be lower
+				ds_list_add(button_ref_list, level_up_button) //to keep track of the button so I can be killed later
 		menu_drawn = true;
+		}
+		
+		//If you have dynamic buttons
+		level_up_button.input = [item.shiny_rock, floor(power(1.1, scr_get_mouse_level()))];
+
+		
 		break;
 ```
 
@@ -122,24 +138,7 @@ switch (menu_to_draw) {
 2. Regardless of which of the types of crafting buttons the new button is some things will stay the same. First, you will call the scr_create_crafting_button script. The draw_x, draw_y, button_width, button_height, text, struct_refrence, and time variables will be the same regardless of which type of button you created. Remember that the time variable is measured in tics not seconds, so if you want a recipe to take a full second it will need to have a time of 60 tics. Make sure that you nest this call underneath the if !(menu_drawn) conditional.
 3. This step will vary depending on the type of button you are creating. Currently, the three types of buttons are standard crafting recipe, level up button, and renown consuming button. Almost every structure should have a special case level up button, and any renown consuming buttons will persist between runs and affect relics either minor or major.
      - If the recipe is for a standard crafting recipe, that is to say, it intakes an array of inventory materials and outputs an array of obj_items, then its input array needs to be structured as an array of pairs where the first element is the item to consume and its corresponding next element is the amount to consume, i.e. [item.rock, 3, item.wood, 1]. The same principle applies to the output array.
-     - If the recipe is for the level up function of the structure, the input array can be set up effectively the same way as for a standard crafting recipe. However the output array needs to be structured where the first element is the string "Level up"  exactly and the second element is a non-empty string. The content of the second element doesn't matter so long as it is non-empty. However the most important part when making the level up button is making sure that you assign the script to the level_up_button instance variable of obj_MenuBuilder. This is because the level-up function has a dynamic input instead of static one, so its input will need to be recalculated each step. To accomplish this, outside of the "if !(menu_drawn)" conditional make sure to include the line "level_up_button.input = [item.shiny_rock, floor(power(1.1, struct_refrence.structure_level))];" infrastructure only to have a level up button, it's case would look something to the effect of:
-```
-case menu_type.mouse_tool:
-	if !(menu_drawn) {
-		var _width = 250;
-		var _height = 25;
-		var _h_space = 5;
-		//3x Rock -> 1x Shiny rock, 60 tics
-		level_up_button = scr_create_crafting_button(screen_width/2 -  _width/2, 100 + (_height + _h_space) * 0, _width, _height, 
-								"Level up!", [item.shiny_rock, floor(power(1.1, scr_get_mouse_level()))], ["Level up", ""], x_base, y_base,
-								struct_refrence, 60);
-			}
-		//recalc inputs for recipies with non-static inputs
-		level_up_button.input =  [item.shiny_rock, floor(power(1.1, scr_get_mouse_level()))];
-		
-		menu_drawn = true;
-		break;
-```
+     - If the recipe is for the level up function of the structure, the input array can be set up effectively the same way as for a standard crafting recipe. However the output array needs to be structured where the first element is the string "Level up"  exactly and the second element is a non-empty string. The content of the second element doesn't matter so long as it is non-empty. However the most important part when making the level up button is making sure that you assign the script to the level_up_button instance variable of obj_MenuBuilder. This is because the level-up function has a dynamic input instead of static one, so its input will need to be recalculated each step. To accomplish this, outside of the "if !(menu_drawn)" conditional make sure to include the line "level_up_button.input = [item.shiny_rock, floor(power(1.1, struct_refrence.structure_level))];" infrastructure only to have a level up button, this is the example given above.
  - - If the recipe is a renown consuming button, the input array should be "[item.renown_ref, floor(power(1.1, obj_relics_menu.relic_level))]",  and the output array should be "["Renown", minor_relics.relic_name]". The relic level should of course be the current level of the relic you're looking to upgrade, and the relic name is the name of the relic on the minor_relics enumerated list (you can find the enumerated list in the obj_relics_menu create event). Feel free to change the scaling rate for the input array if you find that 1.1 is too high of a power, but the first element of the output array needs to be exactly the string "Relic." Technically, these recipes also have a dynamic input and should be updated every step, but I haven't implemented that yet,  that issue is being tracked in issue #59. If a structure had only a single renown button, it would look like this:
 
 ```
