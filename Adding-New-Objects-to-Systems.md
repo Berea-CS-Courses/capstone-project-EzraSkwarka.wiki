@@ -66,7 +66,6 @@ case node_types.rock:
 	var node = instance_create_layer(x + 0, y + 0, "Active", obj_node_parent);
 	node.node_health = 2;
 	node.spr_to_draw = spr_rock_node;
-	node.mask_index = node.spr_to_draw;
 	node.tool_to_use = tools.pickaxe;
 	node.spawn_resource = item.rock;
 	node.base_rate = 10;
