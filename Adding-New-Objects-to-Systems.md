@@ -103,32 +103,58 @@ switch struct_type {
 3. The code for a new structure crafting menu should look something like this:
 ```
 switch (menu_to_draw) {
-	case menu_type.name:
+	case menu_type.pebble_refiner:
 		if !(menu_drawn) {
-			var _button_count = n //where n is the number of buttons
-			var _width = 250; // width of a button
-			var _height = 25; // height of a button
-			var _h_space = 5; // space between buttons
-			var _i = 0 //used to track the y-align of buttons
+			Recipes = [
+			// [Recipe Name, [Input Array], [Output Array], Base Crafting Time, 
+			//	"Button Display Text", "Flavor Text", Dynamic]
+
+			//Level Up
+				["Level Up", [item.shiny_rock, floor(power(1.1, struct_refrence.structure_level))], ["Level up", ""], 0,
+					"Level Up", "", true],
+
+			]
+			
+			//Button Formating
+			var _button_count = array_length(Recipes);
+			var _width = 256;
+			var _height = 32;
+			var _h_space = 8;
+			var _i = 0;
+			
 			// Background
 			var _background = scr_static_background_button(spr_brown_button_base, (screen_width / 2) - (.6 * _width), 70,
-									(1.2 * _width), (_button_count * (_height + _h_space) + 150))
+														   (1.2 * _width), (_button_count * (_height + _h_space) + 150))
 				ds_list_add(button_ref_list, _background)
+			
+			//Buttons
+			var _button;
+			repeat(_button_count - 1) {
+				_button = scr_create_crafting_button(screen_width/2 -  _width/2, 100 + (_height + _h_space) * _i, _width, _height, 
+										Recipes[_i], struct_refrence);					
+				ds_list_add(button_ref_list, _button)
+				_i++;
+			}
+			
+			//Level Up Button
+			_button = scr_create_crafting_button(screen_width/2 -  _width/2, 100 + (_height + _h_space) * _i, _width, _height, 
+										Recipes[array_length(Recipes) - 1], struct_refrence);
+				ds_list_add(button_ref_list, _button)
+				ds_list_add(button_update_ref_list, _button)
+	
 				
-			// Button Code
-			//3x Rock -> 1x Shiny rock, 60 tics
-			level_up_button = scr_create_crafting_button(screen_width/2 -  _width/2, 100 + (_height + _h_space) * _i, _width, _height, 
-					"Level up!", [item.shiny_rock, floor(power(1.1, scr_get_mouse_level()))], ["Level up", ""], x_base, y_base,
-					struct_refrence, 60);
-					_i++; // so the next button will be lower
-				ds_list_add(button_ref_list, level_up_button) //to keep track of the button so I can be killed later
-		menu_drawn = true;
+			menu_drawn = true;
 		}
 		
-		//If you have dynamic buttons
-		level_up_button.input = [item.shiny_rock, floor(power(1.1, scr_get_mouse_level()))];
+		//Update Dynamic Inputs
+			//Level Up Button
+				//Cost
+				Recipes[@ array_length(Recipes) - 1][@ 1][@ 1] = floor(power(1.1, struct_refrence.structure_level))
+					button_update_ref_list[| 0].input = Recipes[@ 0][@ 1];
+				//Time
+				Recipes[@ array_length(Recipes) - 1][@ 3] = 60 * struct_refrence.structure_level;
+					button_update_ref_list[| 0].crafting_time = Recipes[@ 0][@ 3];
 
-		
 		break;
 ```
 
