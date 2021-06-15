@@ -97,7 +97,7 @@ switch struct_type {
 		break;
 ```
 ## Adding a new OBJ_CRAFTING_BUTTON
-#### Building the Menu
+### Building the Menu
 1. Ultimately what you need to do is create a new case under the menu_to_draw switch statement in the Draw GUI event of obj_MenuBuilder. Once you've done that you'll be able to follow the instructions for adding to an existing structure menu below.
 2. To add a new case first you need to add the name of the structure to the menu_type enumerator in the create event of obj_MenuBuilder. Assuming you implemented the structure correctly, you won't have to specify the menu type to draw as it will pull that information from the structure object.
 3. The code for a new structure crafting menu should look something like this:
@@ -132,28 +132,126 @@ switch (menu_to_draw) {
 		break;
 ```
 
-#### Adding the Buttons
-1. Go to the appropriate section of the menu_to_draw switch statement in the Draw GUI event of the Structures object obj_MenuBuilder.
-2. Regardless of which of the types of crafting buttons the new button is some things will stay the same. First, you will call the scr_create_crafting_button script. The draw_x, draw_y, button_width, button_height, text, struct_refrence, and time variables will be the same regardless of which type of button you created. Remember that the time variable is measured in tics not seconds, so if you want a recipe to take a full second it will need to have a time of 60 tics. Make sure that you nest this call underneath the if !(menu_drawn) conditional.
-3. This step will vary depending on the type of button you are creating. Currently, the three types of buttons are standard crafting recipe, level up button, and renown consuming button. Almost every structure should have a special case level up button, and any renown consuming buttons will persist between runs and affect relics either minor or major.
-     - If the recipe is for a standard crafting recipe, that is to say, it intakes an array of inventory materials and outputs an array of obj_items, then its input array needs to be structured as an array of pairs where the first element is the item to consume and its corresponding next element is the amount to consume, i.e. [item.rock, 3, item.wood, 1]. The same principle applies to the output array.
-     - If the recipe is for the level up function of the structure, the input array can be set up effectively the same way as for a standard crafting recipe. However the output array needs to be structured where the first element is the string "Level up"  exactly and the second element is a non-empty string. The content of the second element doesn't matter so long as it is non-empty. However the most important part when making the level up button is making sure that you assign the script to the level_up_button instance variable of obj_MenuBuilder. This is because the level-up function has a dynamic input instead of static one, so its input will need to be recalculated each step. To accomplish this, outside of the "if !(menu_drawn)" conditional make sure to include the line "level_up_button.input = [item.shiny_rock, floor(power(1.1, struct_refrence.structure_level))];" infrastructure only to have a level up button, this is the example given above.
- - - If the recipe is a renown consuming button, the input array should be "[item.renown_ref, floor(power(1.1, obj_relics_menu.relic_level))]",  and the output array should be "["Renown", minor_relics.relic_name]". The relic level should of course be the current level of the relic you're looking to upgrade, and the relic name is the name of the relic on the minor_relics enumerated list (you can find the enumerated list in the obj_relics_menu create event). Feel free to change the scaling rate for the input array if you find that 1.1 is too high of a power, but the first element of the output array needs to be exactly the string "Relic." Technically, these recipes also have a dynamic input and should be updated every step, but I haven't implemented that yet,  that issue is being tracked in issue #59. If a structure had only a single renown button, it would look like this:
+### Adding the Buttons
+The section as soon as you've already implement the proper code for creating the recipe menu structure, if not see the section above on creating new types of menus.
 
+The information you need to create a new button/recipe and fill out its recipe array is:
+- “Recipe Name” - This text is The information is displayed in the crafting section after you've clicked on the recipe select button 
+- [Input Array] -  an array that specifies the input for  the recipe see, for example if I wanted a recipe that took three rocks and two coal to craft, if you put away would be [items.rock, 3, items.coal, 1]
+- [Output Array] - This follows the same format the end footer a, but it represents the output of the recipe, If you wanted the recipe output one iron bar and 1 rock, the output array would be [item.iron_ingot, 1, item.rock, 1] 
+Base Crafting Time - This is time the recipe takes to complete as measured in tics, 1 second is 60 tics
+- “Button Display Text"  - A string that specifies the recipes named, this is what is displayed In the recipe selection section of the crafting menu
+- "Flavor Text" - Currently this isn't used, but the plan is to have the crafting menu section display this as a little blurb about the recipe being created 
+- Dynamic - This is a Boolean value that Flags whether or not the recipe has a dynamic input and dust needs to be added to button_update_ref_list. once the button is put into that list it will allow you to update its input 
+
+What you have that information you also need to determine the class of the button. The button classes are:
+- Standard - Standard recipes are static and scale only with the level of the structure creating them. Once their input and output sir to find in the initial array they will not change 
+- Relic - Relic recipes have both a dynamic input and a dynamic output. because they are used to track various Powers the player has in different areas of the game these are the most complicated type of button to create
+- Level Up - The level up button is a special case button. It has a dynamic input but a static output stop. It's input scales exponentially with the level of the structure by initiating the level function, but it will only ever increments the level of the structure by a set amount (Typically one, but it's possible that I create a relic that changes this)
+
+### Standard Recipe
+If you are creating a standard recipe, simply add it to the recipe array with the above information and to make sure that it is not the last entry in the array (as the last entry is reserved for the level up button). If the structure does not have a level up button you can have your recipe be the very last entry but you will need to go down to the level up button section and disable it. An example recipe looks like this:
 ```
-if !(menu_drawn) {
-	var _width = 250;
-	var _height = 25;
-	var _h_space = 5;
+Recipes = [
+	// [Recipe Name, [Input Array], [Output Array], Base Crafting Time, 
+	//	"Button Display Text", "Flavor Text", Dynamic]
+
+	//3x Rock -> 1x Shiny rock, 60 tics
+		["Shiny Rock", [item.rock, 3], [item.shiny_rock, 1], 60,
+			"Make Shiny", "Its a rock, that's shiny", false],
+```
+Drawing the buttons is better covered above, but for reference, the code for drawing these recipes is:
+```
+//Button Formating
+	var _button_count = array_length(Recipes);
+	var _width = 256;
+	var _height = 32;
+	var _h_space = 8;
+	var _i = 0;
+			
+	// Background
+	var _background = scr_static_background_button(spr_brown_button_base, (screen_width / 2) - (.6 * _width), 70,
+			   (1.2 * _width), (_button_count * (_height + _h_space) + 150))
+		ds_list_add(button_ref_list, _background)
+			
+	//Buttons
+	var _button;
+	repeat(_button_count - 1) {
+		_button = scr_create_crafting_button(screen_width/2 -  _width/2, 100 + (_height + _h_space) * _i, _width, _height, 
+							Recipes[_i], struct_refrence);					
+		ds_list_add(button_ref_list, _button)
+		_i++;
+	}
+```
+
+### Level Up Recipe
+If you are adding the Level Up button to a structure, make sure that the recipe is the last entry in the Recipes array, make sure that you mark dynamic as true so the button will be properly added to the button update reference array, and make sure that the 0th element of the Output Array is exactly “Level up”  and that the 1st element of the array is non-empty. This should look something like this:
+```
+Recipes = [
+	//Any other recipes
+
+	//Level Up Button
+		["Level Up", [item.shiny_rock, floor(power(1.1, struct_refrence.structure_level))], ["Level up", ""], 60,
+			"Level Up", "", true],
+];
+```
+Once you have that info, you need to include the draw code for the Level Up button. This code should come after the draw code for any standard or relic recipe buttons and is:
+```
+//Level Up Button
+	_button = scr_create_crafting_button(screen_width/2 -  _width/2, 100 + (_height + _h_space) * _i, _width, _height, 
+						Recipes[array_length(Recipes) - 1], struct_refrence);
+	ds_list_add(button_ref_list, _button)
+	ds_list_add(button_update_ref_list, _button)
+```
+
+Then after the button draw code make sure to include the following snippet (note this snippet assumes that the only Dynamic button you have is the level up button if that's not the case you need to change the button_update_ref_list index):
+```
+// Code here
+```
+
+### Relic Recipe
+Adding a new Relic button is a bit more complicated because it needs to be both Dynamic and reference a specific Relic. You'll still need the information from section one but there are a few specific things you need to do. You need to make sure that the output array's 0th element is exactly “Renown”  and that its 1st element is the reference to a specific relic in the minor_relics enumerator. Relic recipes follow the same ordering rule as standard recipes, which is to say that it generally should not be the final element in the recipes array And if it is you need to remove the drop code for the level up button. The Recipe array should look like this:
+```
+Recipes = [
 	//Renown -> Pick Power, 600 tics
-	scr_create_crafting_button(screen_width/2 -  _width/2, 100 + (_height + _h_space) * 0, _width, _height, 
-					"Strengthen Pickaxe", [item.renown_ref, floor(power(1.1, obj_relics_menu.pick_power))], ["Renown", minor_relics.pick_power], x_base, y_base,
-					struct_refrence, 600);
-}
-menu_drawn = true;
-break;
+		["Pick Power", [item.renown_ref, floor(power(1.1, obj_relics_menu.pick_power))], ["Renown", minor_relics.pick_power], 600,
+			"Level Up Relic", "", true],
+];
 ```
-
+Once you've done that you will also need to add any necessary dynamic update information to the Update Dynamic Inputs section. Again using an example of the pick_power relic and come after the `if !(menu_drawn)` conditional, that would look something like this:
+```
+//Update Dynamic Inputs
+	//Pick Power
+		//Cost
+		Recipes[@ 0][@ 1][@ 1] = floor(power(1.1, obj_relics_menu.pick_power));
+			button_update_ref_list[| 0].input = Recipes[@ 0][@ 1];
+		//Time
+		Recipes[@ 0][@ 3] = 300 * obj_relics_menu.pick_power;
+			button_update_ref_list[| 0].crafting_time = Recipes[@ 0][@ 3];
+```
+Of course this still isn't the end, because once you've done this you need to add a special case exception to the `Renown Shop and Relics` section of scr_show_and_craft script. Hypothetically if I wanted to add the pic power relic to this section it would start like this:
+```
+//Renown Shop and Relics
+	} else if (struct_id.output[@ 0] == "Renown") {
+		switch (struct_id.output[@ 0]) {
+			case (minor_relics.example):
+				obj_relics_menu.example += 1;
+				break;
+		}
+```
+and after adding it, look like this:
+```
+//Renown Shop and Relics
+	} else if (struct_id.output[@ 0] == "Renown") {
+		switch (struct_id.output[@ 0]) {
+			case (minor_relics.example):
+				obj_relics_menu.example += 1;
+				break;
+			case (minor_relics.pick_power):
+				obj_relics_menu.pick_power += 1;
+				break;
+		}
+```
 ## Adding a New Minor Relic
 This process is a bit more complicated than anything covered on this page yet. Setting up the tracking information for minor Alex is a straightforward and simple process, however, implementing their effects correctly is going to vary wildly depending on these specific relic types you're trying to implement so covering how to implement it is not really something that tutorial can be written for.
 1. There's currently not a process for implementing any visual aspects to the relics. That is currently being tracked with issue #60 and once and when I did I will update this section accordingly.
