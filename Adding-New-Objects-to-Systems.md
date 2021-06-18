@@ -2,14 +2,15 @@ This page details how to add new objects to existing systems. For instance, it w
 
 * [Adding a new OBJ_ITEM](https://github.com/Berea-CS-Courses/capstone-project-EzraSkwarka/wiki/Adding-New-Objects-to-Systems#adding-a-new-obj_item)
 * [Adding a new OBJ_NODE_PARENT](https://github.com/Berea-CS-Courses/capstone-project-EzraSkwarka/wiki/Adding-New-Objects-to-Systems#adding-a-new-obj_node_parent)
+* [Adding A New OBJ_MOB_PARENT](https://github.com/Berea-CS-Courses/capstone-project-EzraSkwarka/wiki/Adding-New-Objects-to-Systems#adding-a-new-obj_mob_parent)
 * [Adding a new Type of OBJ_STRUCTURE_PARENT](https://github.com/Berea-CS-Courses/capstone-project-EzraSkwarka/wiki/Adding-New-Objects-to-Systems#adding-a-new-type-of-obj_structure_parent)
 * [Adding a new OBJ_CRAFTING_BUTTON](https://github.com/Berea-CS-Courses/capstone-project-EzraSkwarka/wiki/Adding-New-Objects-to-Systems#adding-a-new-obj_crafting_button)
 * [Adding a New Minor Relic](https://github.com/Berea-CS-Courses/capstone-project-EzraSkwarka/wiki/Adding-New-Objects-to-Systems#adding-a-new-minor-relic)
 
+
 TODO: 
 - obj_tool
 - New Region
-- obj_enemy (once implemented)
 
 
 ## Adding a new OBJ_ITEM
