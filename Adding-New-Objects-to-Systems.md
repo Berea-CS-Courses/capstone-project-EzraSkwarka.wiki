@@ -87,6 +87,8 @@ case struct.name:
 	active_sprite = spr_struct_name;
 	active_object = struct.name;
 	required_mats = [item.rock, 10];
+	col_width = 25; //the width of the collision box of the sprite
+	col_height = 25; //the height of the collision box of the sprite
 	break;
 ```
 4. Go to the scr_create_struct script, and add a new case to the struct_type switch statement.  The case should reference the position in the struct enumerator and you will need to set the draw_spr and draw_menu functions. It should look like this:
